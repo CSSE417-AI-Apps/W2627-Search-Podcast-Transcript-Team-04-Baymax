@@ -1,0 +1,27 @@
+[
+  {
+    "folder_name": "the-official-podcast",
+    "title": "The Official Podcast",
+    "feed_url": "https://feeds.megaphone.fm/HMG1981169825"
+  },
+  {
+    "folder_name": "service95-book-club",
+    "title": "Service95 Book Club With Dua Lipa",
+    "feed_url": "https://feeds.megaphone.fm/service95bookclubwithdualipa"
+  },
+  {
+    "folder_name": "podnews-daily",
+    "title": "Podnews Daily",
+    "feed_url": "https://podnews.net/rss"
+  },
+  {
+    "folder_name": "practical-ai",
+    "title": "Practical AI",
+    "feed_url": "https://changelog.com/practicalai/feed"
+  },
+  {
+    "folder_name": "talk-python-to-me",
+    "title": "Talk Python To Me",
+    "feed_url": "https://talkpython.fm/episodes/rss"
+  }
+]
