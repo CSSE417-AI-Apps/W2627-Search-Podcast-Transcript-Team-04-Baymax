@@ -4,7 +4,8 @@ Reads data/podcasts.json, saves each podcast's RSS feed, then turns the feed int
 show.json (the podcast) and episodes.json (one dict per episode).
 
 Run from the repo root:
-    python phase_0_command_line_search/s1_discover.py
+    python phase_0_command_line_search/s1_discover.py             # fetch, then parse
+    python phase_0_command_line_search/s1_discover.py --no-fetch  # only re-parse saved feeds
 
 Writes, for each podcast, in data/{folder_name}/:
     feed.xml       the server's exact bytes
@@ -12,6 +13,7 @@ Writes, for each podcast, in data/{folder_name}/:
     episodes.json  one dict per <item>, keeping only what later stages need
 """
 
+import argparse
 import hashlib
 import html
 import json
@@ -25,6 +27,7 @@ from pathlib import Path
 # data/ sits next to this script's folder, so the script works from any working directory.
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 PODCASTS_FILE = DATA_DIR / "podcasts.json"
+FEED_FILENAME = "feed.xml"  # saved in each podcast's folder by fetch_feeds, read by parse_feeds
 
 # XML namespaces used by podcast feeds. ElementTree needs the full URI, not the prefix.
 NS = {
@@ -66,8 +69,8 @@ def fetch_feeds():
     for podcast in load_podcasts():
         folder = DATA_DIR / podcast["folder_name"]
         folder.mkdir(parents=True, exist_ok=True)
-        feed_path = folder / "feed.xml"
-        part_path = folder / "feed.xml.part"
+        feed_path = folder / FEED_FILENAME
+        part_path = folder / (FEED_FILENAME + ".part")
 
         print(f"Fetching {podcast['title']} ... ", end="", flush=True)
         try:
@@ -172,7 +175,7 @@ def parse_feeds():
     """Turn each saved feed.xml into show.json and episodes.json. No network."""
     for podcast in load_podcasts():
         folder = DATA_DIR / podcast["folder_name"]
-        feed_path = folder / "feed.xml"
+        feed_path = folder / FEED_FILENAME
         if not feed_path.exists():
             print(f"{podcast['title']}: no feed.xml, skipping (did fetch_feeds fail?)")
             continue
@@ -207,8 +210,14 @@ def write_json(path, data):
 
 
 def main():
-    fetch_feeds()  # step 1: needs the network
-    parse_feeds()  # step 2: no network; comment out fetch_feeds() to only re-parse
+    parser = argparse.ArgumentParser(description="Fetch each podcast's RSS feed and parse it.")
+    parser.add_argument("--no-fetch", action="store_true",
+                        help="skip downloading; only re-parse the saved feed.xml files")
+    args = parser.parse_args()
+
+    if not args.no_fetch:
+        fetch_feeds()  # step 1: needs the network
+    parse_feeds()      # step 2: no network
 
 
 if __name__ == "__main__":
