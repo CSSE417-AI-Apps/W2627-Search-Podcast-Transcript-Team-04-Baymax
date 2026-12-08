@@ -9,6 +9,7 @@ Run from the repo root:
 Writes, for each podcast, in data/{folder_name}/:
     feed.xml       the server's exact bytes
     show.json      title, author, link, image, description from the <channel>
+                   (an optional "link" in podcasts.json replaces the feed's link)
     episodes.json  one dict per <item>, keeping only what later stages need
 """
 
@@ -179,6 +180,9 @@ def parse_feeds():
 
         channel = ET.parse(feed_path).getroot().find("channel")
         show = parse_show(channel)
+        # Optional "link" in podcasts.json overrides a feed's broken or private <link>.
+        if podcast.get("link"):
+            show["link"] = podcast["link"]
 
         episodes = []
         seen_guids = set()
