@@ -181,7 +181,12 @@ def parse_feeds():
             print(f"{podcast['title']}: no feed.xml, skipping (did fetch_feeds fail?)")
             continue
 
-        channel = ET.parse(feed_path).getroot().find("channel")
+        try:
+            channel = ET.parse(feed_path).getroot().find("channel")
+        except ET.ParseError as error:  # one bad feed shouldn't stop the others
+            print(f"{podcast['title']}: FAILED to parse feed.xml: {error}")
+            continue
+
         show = parse_show(channel)
         # Optional "link" in podcasts.json overrides a feed's broken or private <link>.
         if podcast.get("link"):
