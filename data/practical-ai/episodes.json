@@ -1,5 +1,16 @@
 [
   {
+    "guid": "ba05f2a1-bbf4-40f9-9ed4-513c93ed1bbe",
+    "filename": "0e1fce5e8f4a2d22",
+    "title": "Building Safer AI Agents: Zero Trust & Risk Management",
+    "date": "2026-12-10T05:00:00-05:00",
+    "description": "How do you bring AI agents into enterprise workflows without creating new security risks or losing control? Chris is joined by Brendon Ford, Head of Product at SuiteFiles, to discuss the challenges of integrating agentic AI into enterprise software. They explore zero-trust principles, least-privilege access, observability, software supply chain risks, and the importance of making risk management an enabler rather than a roadblock. They also look ahead to how AI agents could automate mundane work while helping preserve organizational knowledge and support the next generation of professionals. Featuring: Brendon Ford – LinkedIn , Chris Benson – Website , LinkedIn , Bluesky , GitHub , X Links: SuiteFiles Sponsors: Framer: Learn how you can get more out of your site from a Framer specialist or get started building for free today at https://framer.com/practicalai for 30% off a Framer Pro annual plan SerpAPI: Start free with 250 searches a month, and as a Practical AI listener, get 1,000 bonus search credits at https://serpapi.com/practicalai . Perplexity: Head to https://pplx.ai/practical to try Computer today. Most AI tools are still answering questions, while Perplexity Computer is completing full projects. Resources and Events: Register for upcoming webinars here ! Prior Webinars from our partner Prediction Guard Chris’s new book The Art of Swarming will be published soon, written to be the seminal foundational book for the fledgling swarming industry, defining the principles and architecture that enable autonomous agentic UxS swarms with emergent distributed embodied intelligence. You can find out more at his website : https://chrisbenson.com",
+    "audio_url": "https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/media.transistor.fm/0c5ed172/d96f8855.mp3",
+    "audio_type": "audio/mpeg",
+    "duration_seconds": 2779,
+    "vtt_url": "https://share.transistor.fm/s/0c5ed172/transcription.vtt"
+  },
+  {
     "guid": "4906a240-eb50-46b0-8447-22256b7ae334",
     "filename": "413208335da102a4",
     "title": "AI Street Cred in 4 Bits or Less — How to Talk Quantization at a Holiday Party",

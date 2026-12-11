@@ -1,5 +1,16 @@
 [
   {
+    "guid": "d6eebc44-3745-460e-84e8-e78bf3faaa11",
+    "filename": "a20f368df88fc5b1",
+    "title": "#572: Stario - Real-Time Hypermedia Apps in Python",
+    "date": "2026-12-11T17:39:24+00:00",
+    "description": "Have you ever set out to build an app and built the framework instead? Adam Bobowski wanted an AI-powered grocery list. He started with HTMX. Then Datastar. Then he wrote Stario, a Python web framework for real-time hypermedia apps. Adam is a software engineer and co-creator of the puzzle game Quadulo. We dig into why he dropped dependency injection for plain closures. And why a Stario handler writes to the wire instead of returning a response. He also built Yard to deploy it all on one VM. Two years and five major versions later, the grocery list still isn’t built. Episode sponsors Surfshark VPN Encore Talk Python Courses Links from the show Guest Quadulo : store.steampowered.com HTMX on episode 321 : talkpython.fm Datastar on episode 537 : talkpython.fm Datastar : data-star.dev 1.0 : stario.dev The Tao of Datastar : data-star.dev datastar-py : pypi.org A year of building, then unbuilding : bobowski.dev Stario : stario.dev Live pages : stario.dev Relay : stario.dev Tiles : stario.dev Game of Life : stario.dev how-tos : stario.dev Structuring apps : stario.dev Passing dependencies : stario.dev Sessions and login : stario.dev Testing with TestClient : stario.dev User uploads : stario.dev a compiled core : stario.dev Granian : github.com TonIO : talkpython.fm AGENTS.md : stario.dev skills : stario.dev stario-create : github.com AGENTS.md : AGENTS.md Yard : stario.dev a whole book : talkpython.fm Watch this episode on YouTube : youtube.com Episode #572 deep-dive : talkpython.fm/572 Episode transcripts : talkpython.fm Theme Song: Developer Rap 🥁 Served in a Flask 🎸 : talkpython.fm/flasksong ---== Don't be a stranger ==--- YouTube : youtube.com/@talkpython Bluesky : @talkpython.fm Mastodon : @talkpython@fosstodon.org X.com : @talkpython Michael on Bluesky : @mkennedy.codes Michael on Mastodon : @mkennedy@fosstodon.org Michael on X.com : @mkennedy",
+    "audio_url": "https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/572/stario-real-time-hypermedia-apps-in-python.mp3?v=2",
+    "audio_type": "audio/mpeg",
+    "duration_seconds": 3808,
+    "vtt_url": "https://talkpython.fm/episodes/show/572/stario-real-time-hypermedia-apps-in-python.vtt"
+  },
+  {
     "guid": "95a3bf45-f17f-4eef-a5aa-d729d4b246fc",
     "filename": "37b025590a94929f",
     "title": "#571: Hello Python 3.15, now we can use 3.11",
@@ -224,7 +235,7 @@
     "filename": "04d292c4be0224d9",
     "title": "#551: Stroll Down Startup Lane - 2026",
     "date": "2026-06-11T20:16:11+00:00",
-    "description": "If you've ever been to PyCon, you know one of the best parts of the expo hall is Startup Row, a stretch of booths where early-stage companies built on Python show off what they're creating. But only attendees get to walk that lane, so let's bring it to everyone. In this episode, we stroll down Startup Row together. We kick things off with the organizers, Jason and Shay, who share the program's origin story going back to Paul Graham and the PSF, plus some surprising stats, including two unicorns among the alumni. Then we meet five startups: Tetrix, bringing AI to institutional investing in private markets. Arcjet, security that lives inside your app as an SDK. Phemeral.dev, serverless hosting built for Python web apps. CapiscIO, an identity and authority layer for AI agents. And Pixeltable, a multimodal database from Marcel Kornacker, co-creator of Apache Parquet. See if you can spot the theme running through them all. Let's go for a walk. Episode sponsors AgentField AI Talk Python Courses Links from the show Guests Naunidh Bhalla : linkedin.com Grant Gittes : linkedin.com Marcel Kornacker : linkedin.com Beon de Nood : linkedin.com Chinmaya Joshi : linkedin.com David Mytton : linkedin.com Shea Tate-Di Donna : linkedin.com Jason Rowley : linkedin.com Azul Garza : github.com Renée Rosillo : linkedin.com Tetrix : tetrix.co Tetrix Jobs : tetrix.co Arcjet : arcjet.com Pixeltable : pixeltable.com Phemeral.dev : phemeral.dev CapiscIO : capisc.io Episode #551 deep-dive : talkpython.fm/551 Episode transcripts : talkpython.fm Theme Song: Developer Rap 🥁 Served in a Flask 🎸 : talkpython.fm/flasksong ---== Don't be a stranger ==--- YouTube : youtube.com/@talkpython Bluesky : @talkpython.fm Mastodon : @talkpython@fosstodon.org X.com : @talkpython Michael on Bluesky : @mkennedy.codes Michael on Mastodon : @mkennedy@fosstodon.org Michael on X.com : @mkennedy",
+    "description": "See the full show notes for this episode on the website at talkpython.fm/551",
     "audio_url": "https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/551/stroll-down-startup-lane-2026.mp3",
     "audio_type": "audio/mpeg",
     "duration_seconds": 6534,

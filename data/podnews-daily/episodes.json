@@ -1,5 +1,38 @@
 [
   {
+    "guid": "https://podnews.net/update/spanish-podcast-survey",
+    "filename": "94d2132808a0a1ab",
+    "title": "Spanish-speaking podcasters look for the money",
+    "date": "2026-12-11T06:11:09+00:00",
+    "description": "But, the longer you do it, the more likely you are to make some. Sponsored by David Senra. David Senra: Conversations with the greatest living founders like Sam Altman, Michael Dell, Daniel Ek and Tobi Lütke. Listen now https://podnews.net/cc/3862 Visit https://podnews.net/update/spanish-podcast-survey for the story links in full, and to get our daily newsletter.",
+    "audio_url": "https://op3.dev/e,pg=9b024349-ccf0-5f69-a609-6b82873eab3c/podnews.net/audio/podnews261211.mp3",
+    "audio_type": "audio/mpeg",
+    "duration_seconds": 179,
+    "vtt_url": "https://podnews.net/audio/podnews261211.mp3.vtt"
+  },
+  {
+    "guid": "https://podnews.net/update/spotify-job-cuts-26",
+    "filename": "0f305f135409f30a",
+    "title": "Spotify announces around 400 job cuts",
+    "date": "2026-12-10T09:58:02+00:00",
+    "description": "And, 250 more to come next year. Sponsored by David Senra. David Senra: Conversations with the greatest living founders like Sam Altman, Michael Dell, Daniel Ek and Tobi Lütke. Listen now https://podnews.net/cc/3862 Visit https://podnews.net/update/spotify-job-cuts-26 for the story links in full, and to get our daily newsletter.",
+    "audio_url": "https://op3.dev/e,pg=9b024349-ccf0-5f69-a609-6b82873eab3c/podnews.net/audio/podnews261210.mp3",
+    "audio_type": "audio/mpeg",
+    "duration_seconds": 310,
+    "vtt_url": "https://podnews.net/audio/podnews261210.mp3.vtt"
+  },
+  {
+    "guid": "https://podnews.net/update/megaphone-pirate",
+    "filename": "a8dc8084a060f62a",
+    "title": "Megaphone’s pirate podcasts",
+    "date": "2026-12-09T09:50:16+00:00",
+    "description": "Ha-haaarrrr! Avast, me YouTubers!. Sponsored by David Senra. David Senra: Conversations with the greatest living founders like Sam Altman, Michael Dell, Daniel Ek and Tobi Lütke. Listen now https://podnews.net/cc/3862 Visit https://podnews.net/update/megaphone-pirate for the story links in full, and to get our daily newsletter.",
+    "audio_url": "https://op3.dev/e,pg=9b024349-ccf0-5f69-a609-6b82873eab3c/podnews.net/audio/podnews261209.mp3",
+    "audio_type": "audio/mpeg",
+    "duration_seconds": 281,
+    "vtt_url": "https://podnews.net/audio/podnews261209.mp3.vtt"
+  },
+  {
     "guid": "https://podnews.net/update/grint-golden-globes",
     "filename": "700682a45ce735ad",
     "title": "Rupert Grint is the voice of Treasure Island",
@@ -1615,39 +1648,6 @@
     "audio_type": "audio/mpeg",
     "duration_seconds": 359,
     "vtt_url": "https://podnews.net/audio/podnews260518.mp3.vtt"
-  },
-  {
-    "guid": "https://podnews.net/update/spotify-video-apple-podcasts",
-    "filename": "a22b94094fcf723c",
-    "title": "Spotify to support HLS video for Apple Podcasts",
-    "date": "2026-05-15T10:06:01+00:00",
-    "description": "Now, Spotify will support video for Apple Podcasts. Sponsored by Supporting Cast. Your brand, your site, your rules. 💅 Supporting Cast is the invisible engine that powers your premium experience. Integrate a seamless subscription flow directly into your own website. Stop being a \"content provider\" for someone else’s app. Be the destination!! https://podnews.net/cc/3491 Visit https://podnews.net/update/spotify-video-apple-podcasts for the story links in full, and to get our daily newsletter.",
-    "audio_url": "https://op3.dev/e,pg=9b024349-ccf0-5f69-a609-6b82873eab3c/podnews.net/audio/podnews260515.mp3",
-    "audio_type": "audio/mpeg",
-    "duration_seconds": 288,
-    "vtt_url": "https://podnews.net/audio/podnews260515.mp3.vtt"
-  },
-  {
-    "guid": "https://podnews.net/update/paul-mccartney",
-    "filename": "baf61f7f9dec641c",
-    "title": "The Rest Is… Sir Paul McCartney",
-    "date": "2026-05-14T10:50:23+00:00",
-    "description": "Thumbs aloft! Macca makes it to two Goalhanger podcasts. Sponsored by Supporting Cast. Your brand, your site, your rules. 💅 Supporting Cast is the invisible engine that powers your premium experience. Integrate a seamless subscription flow directly into your own website. Stop being a \"content provider\" for someone else’s app. Be the destination!! https://podnews.net/cc/3491 Visit https://podnews.net/update/paul-mccartney for the story links in full, and to get our daily newsletter.",
-    "audio_url": "https://op3.dev/e,pg=9b024349-ccf0-5f69-a609-6b82873eab3c/podnews.net/audio/podnews260514.mp3",
-    "audio_type": "audio/mpeg",
-    "duration_seconds": 277,
-    "vtt_url": "https://podnews.net/audio/podnews260514.mp3.vtt"
-  },
-  {
-    "guid": "https://podnews.net/update/amazon-music-video",
-    "filename": "46ea27e649954074",
-    "title": "Exclusive: Amazon Music delivers video podcasts",
-    "date": "2026-05-13T11:20:59+00:00",
-    "description": "They will use HLS video, too. Sponsored by Supporting Cast. Your brand, your site, your rules. 💅 Supporting Cast is the invisible engine that powers your premium experience. Integrate a seamless subscription flow directly into your own website. Stop being a \"content provider\" for someone else’s app. Be the destination!! https://podnews.net/cc/3491 Visit https://podnews.net/update/amazon-music-video for the story links in full, and to get our daily newsletter.",
-    "audio_url": "https://op3.dev/e,pg=9b024349-ccf0-5f69-a609-6b82873eab3c/podnews.net/audio/podnews260513.mp3",
-    "audio_type": "audio/mpeg",
-    "duration_seconds": 358,
-    "vtt_url": "https://podnews.net/audio/podnews260513.mp3.vtt"
   },
   {
     "guid": "https://podnews.net",

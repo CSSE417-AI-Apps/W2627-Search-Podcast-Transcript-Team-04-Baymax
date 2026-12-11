@@ -24,5 +24,20 @@
     "folder_name": "talk-python-to-me",
     "title": "Talk Python To Me",
     "feed_url": "https://talkpython.fm/episodes/rss"
+  },
+  {
+    "folder_name": "python-bytes",
+    "title": "Python Bytes",
+    "feed_url": "https://pythonbytes.fm/episodes/rss"
+  },
+  {
+    "folder_name": "planet-money",
+    "title": "Planet Money",
+    "feed_url": "https://feeds.npr.org/510289/podcast.xml"
+  },
+  {
+    "folder_name": "hard-fork",
+    "title": "Hard Fork",
+    "feed_url": "https://feeds.simplecast.com/l2i9YnTd"
   }
 ]
