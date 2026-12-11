@@ -12,7 +12,7 @@ Throughout each month, we’ll also be opening up the Service95 Book Club archiv
 Whether you read a book a week or haven’t finished one in a year, there's something for everyone here.
 We can't wait for you to join us. Find out more @service95bookclub</description>
     <image>
-      <url>https://megaphone-images.spotifycdn.com/podcasts/e3185fca-3c8d-11f0-ab72-bf9fbe644e91/image/827b86e767bdad604570c0832c5b9a45.png?ixlib=rails-4.3.1&amp;max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress</url>
+      <url>https://megaphone-images.spotifycdn.com/podcasts/e3185fca-3c8d-11f0-ab72-bf9fbe644e91/image/827b86e767bdad604570c0832c5b9a45.png?max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress</url>
       <title>Service95 Book Club With Dua Lipa</title>
       <link>https://www.service95.com</link>
     </image>
@@ -32,7 +32,7 @@ We can't wait for you to join us. Find out more @service95bookclub</itunes:summa
       <itunes:name>Service95</itunes:name>
       <itunes:email>books@service95.com</itunes:email>
     </itunes:owner>
-    <itunes:image href="https://megaphone-images.spotifycdn.com/podcasts/e3185fca-3c8d-11f0-ab72-bf9fbe644e91/image/827b86e767bdad604570c0832c5b9a45.png?ixlib=rails-4.3.1&amp;max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress"/>
+    <itunes:image href="https://megaphone-images.spotifycdn.com/podcasts/e3185fca-3c8d-11f0-ab72-bf9fbe644e91/image/827b86e767bdad604570c0832c5b9a45.png?max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress"/>
     <itunes:category text="Arts">
       <itunes:category text="Books"/>
     </itunes:category>
@@ -725,7 +725,7 @@ Learn more about your ad choices. Visit megaphone.fm/adchoices</description>
       <pubDate>Tue, 14 Jul 2026 08:00:00 -0000</pubDate>
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:author>Service95</itunes:author>
-      <itunes:image href="https://megaphone-images.spotifycdn.com/podcasts/a76540ce-7eae-11f1-83e6-9f163e66868e/image/738fe6aa9158343b8bbc7ed900c5ce30.png?ixlib=rails-4.3.1&amp;max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress"/>
+      <itunes:image href="https://megaphone-images.spotifycdn.com/podcasts/a76540ce-7eae-11f1-83e6-9f163e66868e/image/738fe6aa9158343b8bbc7ed900c5ce30.png?max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress"/>
       <itunes:subtitle></itunes:subtitle>
       <itunes:summary>For her July&amp;nbsp;Service95&amp;nbsp;Book Club interview, Dua Lipa is joined by award-winning author and academic Lea Ypi&amp;nbsp;to&amp;nbsp;discuss&amp;nbsp;Free,&amp;nbsp;Lea’s internationally acclaimed memoir, which&amp;nbsp;recounts&amp;nbsp;her&amp;nbsp;childhood&amp;nbsp;in Albania&amp;nbsp;during&amp;nbsp;the collapse of communism. &amp;nbsp;
 
@@ -1035,7 +1035,7 @@ Learn more about your ad choices. Visit megaphone.fm/adchoices</description>
       <pubDate>Tue, 28 Apr 2026 10:06:00 -0000</pubDate>
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:author>Service95</itunes:author>
-      <itunes:image href="https://megaphone-images.spotifycdn.com/podcasts/8db2adbc-42e3-11f1-8953-b3fecf716cdb/image/0c2ae055a3c9096402510737f1040939.png?ixlib=rails-4.3.1&amp;max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress"/>
+      <itunes:image href="https://megaphone-images.spotifycdn.com/podcasts/8db2adbc-42e3-11f1-8953-b3fecf716cdb/image/0c2ae055a3c9096402510737f1040939.png?max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress"/>
       <itunes:subtitle></itunes:subtitle>
       <itunes:summary>From the archives this month, we bring you Dua’s conversation with Polish-German author Tomasz Jedrowski, author of Swimming In The Dark. 
 
@@ -1110,7 +1110,7 @@ Learn more about your ad choices. Visit megaphone.fm/adchoices</description>
       <pubDate>Tue, 21 Apr 2026 11:30:00 -0000</pubDate>
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:author>Service95</itunes:author>
-      <itunes:image href="https://megaphone-images.spotifycdn.com/podcasts/f995df0a-3d74-11f1-8f83-9b992b814580/image/19260cf9e1c1fd73937a1d2ac247ee5b.png?ixlib=rails-4.3.1&amp;max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress"/>
+      <itunes:image href="https://megaphone-images.spotifycdn.com/podcasts/f995df0a-3d74-11f1-8f83-9b992b814580/image/19260cf9e1c1fd73937a1d2ac247ee5b.png?max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress"/>
       <itunes:subtitle></itunes:subtitle>
       <itunes:summary>In this episode of the Service95 Book Club With Dua Lipa, we’re passing the mic back to you. Dua put your questions to Jez Butterworth about her April Monthly Read, Jerusalem – and here, he answers them. 
 
@@ -1287,7 +1287,7 @@ Learn more about your ad choices. Visit megaphone.fm/adchoices</description>
       <pubDate>Tue, 24 Mar 2026 09:00:00 -0000</pubDate>
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:author>Service95</itunes:author>
-      <itunes:image href="https://megaphone-images.spotifycdn.com/podcasts/b8b89db4-26c8-11f1-8b54-4321a5852f18/image/cb86eea0a5c33ab5aca3d9a5fc10b509.png?ixlib=rails-4.3.1&amp;max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress"/>
+      <itunes:image href="https://megaphone-images.spotifycdn.com/podcasts/b8b89db4-26c8-11f1-8b54-4321a5852f18/image/cb86eea0a5c33ab5aca3d9a5fc10b509.png?max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress"/>
       <itunes:subtitle></itunes:subtitle>
       <itunes:summary>From the archives this month, we bring you Dua’s conversation with Nigerian author Chimamanda Ngozi Adichie on her multi award-winning novel Half Of A Yellow Sun from August 2023.  
 
