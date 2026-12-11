@@ -1,0 +1,16 @@
+# Secrets (API keys, credentials). This repo is public.
+.env
+
+# Big or cheap to rebuild (see the Phase 0 slides: "What to commit, what to gitignore").
+# Commit podcasts.json, episodes.json and transcripts/; ignore these.
+audio/
+raw_transcripts/
+chunks/
+chromadb/
+
+# Half-finished downloads from s1/s2
+*.part
+
+# Python
+__pycache__/
+*.pyc
