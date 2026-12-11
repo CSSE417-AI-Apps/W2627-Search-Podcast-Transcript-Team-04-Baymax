@@ -1,9 +1,8 @@
 [
   {
-    "folder_name": "the-official-podcast",
-    "title": "The Official Podcast",
-    "feed_url": "https://feeds.megaphone.fm/HMG1981169825",
-    "link": "https://podcasts.apple.com/us/podcast/the-official-podcast/id1186089636"
+    "folder_name": "ship-it",
+    "title": "Ship It!",
+    "feed_url": "https://changelog.com/shipit/feed"
   },
   {
     "folder_name": "service95-book-club",
@@ -21,9 +20,9 @@
     "feed_url": "https://changelog.com/practicalai/feed"
   },
   {
-    "folder_name": "talk-python-to-me",
-    "title": "Talk Python To Me",
-    "feed_url": "https://talkpython.fm/episodes/rss"
+    "folder_name": "tech-wont-save-us",
+    "title": "Tech Won't Save Us",
+    "feed_url": "https://rss.buzzsprout.com/1004689.rss"
   },
   {
     "folder_name": "python-bytes",
