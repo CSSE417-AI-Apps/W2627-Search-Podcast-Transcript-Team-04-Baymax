@@ -1,0 +1,2 @@
+faster-whisper==1.2.1
+av==15.1.0 # faster-whisper 1.2.1 currently breaks with av>=16 so use an older version
