@@ -12,5 +12,6 @@ chromadb/
 *.part
 
 # Python
+.venv/
 __pycache__/
 *.pyc
