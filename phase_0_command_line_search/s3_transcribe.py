@@ -10,6 +10,7 @@ Run from the repo root:
     python phase_0_command_line_search/s3_transcribe.py practical-ai     # one podcast
     python phase_0_command_line_search/s3_transcribe.py --limit 1        # one transcript: test your speed
     python phase_0_command_line_search/s3_transcribe.py --force          # make transcripts again
+    python phase_0_command_line_search/s3_transcribe.py --batch-size 16  # batched Whisper: faster on a GPU
 
 Every transcript has the same shape, whichever way it was made:
     {"guid": ..., "title": ..., "source": "VTT" or "Whisper",
@@ -55,6 +56,9 @@ def parse_args():
                         help="make at most N transcripts, for testing")
     parser.add_argument("--force", action="store_true",
                         help="make the transcript again even if it already exists")
+    parser.add_argument("--batch-size", type=int,
+                        help="run Whisper on N pieces of an episode at once (try 8 or 16 on a GPU; "
+                             "uses more GPU memory). Default: off, one piece at a time")
     return parser.parse_args()
 
 
@@ -141,8 +145,12 @@ def print_estimate(jobs):
 # ---------------------------------------------------------------- Whisper
 
 
-def load_whisper_model(jobs):
+def load_whisper_model(jobs, batch_size=None):
     """Load Whisper on the best device that works, or return None if no job needs it or none works.
+
+    With a batch_size, wrap the model in a BatchedInferencePipeline: it cuts each episode into
+    pieces at the silences and runs batch_size pieces through the model at once. A GPU has room
+    to do that in parallel, so it's several times faster there; on a CPU it helps much less.
 
     Uses check_whisper.py's device list. Loading can succeed on a GPU whose libraries are missing
     and then fail on the first audio, so each device must transcribe hello_world.wav before we trust it.
@@ -153,7 +161,7 @@ def load_whisper_model(jobs):
     # Imported here, not at the top, so VTT-only runs work without faster-whisper installed.
     try:
         from check_whisper import AUDIO, MODEL, whisper_devices
-        from faster_whisper import WhisperModel
+        from faster_whisper import BatchedInferencePipeline, WhisperModel
     except ImportError as error:
         print(f"Can't load Whisper ({error}): the Whisper jobs will fail.\n")
         return None
@@ -164,7 +172,13 @@ def load_whisper_model(jobs):
             model = WhisperModel(MODEL, device=device, compute_type=compute_type)
             segments, _ = model.transcribe(AUDIO, language="en")
             list(segments)  # transcribe() is lazy: this is where it really runs
-            print(f"Whisper works on {device}.\n")
+            print(f"Whisper works on {device}.")
+            if batch_size:
+                if device == "cpu":
+                    print("Batching on a CPU: expect a small speedup at best.")
+                print(f"Batching {batch_size} pieces of each episode at once.")
+                model = BatchedInferencePipeline(model=model)
+            print()
             return model
         except Exception as error:
             print(f"Whisper didn't work on {device} ({error}).")
@@ -175,7 +189,7 @@ def load_whisper_model(jobs):
 # ---------------------------------------------------------------- the main action
 
 
-def transcribe_job(k, jobs, whisper_model):
+def transcribe_job(k, jobs, whisper_model, batch_size=None):
     """Make the transcript for jobs[k]: from its VTT if it has one, else with Whisper.
 
     Sets the job's status to "Done" or "Failed". A failure is printed and the run goes on.
@@ -191,7 +205,7 @@ def transcribe_job(k, jobs, whisper_model):
             if whisper_model is None:
                 raise RuntimeError("Whisper isn't loaded")
             print(f"{prefix} Whisper ...", flush=True)  # takes minutes: show what it's working on
-            segments, source = parse_audio(whisper_model, job["audio_path"]), "Whisper"
+            segments, source = parse_audio(whisper_model, job["audio_path"], batch_size), "Whisper"
         if not segments:
             raise ValueError("no speech found")
         write_transcript(job["transcript_path"], episode, source, segments)
@@ -242,13 +256,19 @@ def vtt_seconds(timestamp):
     return seconds
 
 
-def parse_audio(whisper_model, audio_path):
-    """Path 2: transcribe the audio file with Whisper and return its segments."""
+def parse_audio(whisper_model, audio_path, batch_size=None):
+    """Path 2: transcribe the audio file with Whisper and return its segments.
+
+    whisper_model is a WhisperModel, or a BatchedInferencePipeline when batch_size is set.
+    The pipeline's transcribe() takes the same arguments plus batch_size.
+    """
+    batching = {"batch_size": batch_size} if batch_size else {}
     segments, _ = whisper_model.transcribe(
         str(audio_path),
         language="en",                     # every show is English; a wrong guess ruins a whole episode
         vad_filter=True,                   # skip silence and music: faster, fewer invented lines
         condition_on_previous_text=False,  # stops one mistake from repeating for minutes
+        **batching,                        # nothing, or batch_size=N for the batched pipeline
     )
     # segments is a generator: the minutes of work happen inside this loop.
     return [{"start": round(s.start), "end": round(s.end), "text": s.text.strip()}
@@ -312,10 +332,10 @@ def main():
     if args.limit is not None:
         jobs = jobs[:args.limit]  # for testing run only the first N jobs
     print_estimate(jobs)
-    whisper_model = load_whisper_model(jobs)  # load the Whisper model only if needed
+    whisper_model = load_whisper_model(jobs, args.batch_size)  # load the Whisper model only if needed
     try:
         for k in range(len(jobs)):
-            transcribe_job(k, jobs, whisper_model)
+            transcribe_job(k, jobs, whisper_model, args.batch_size)
     except KeyboardInterrupt:
         print("\nStopped with Ctrl+C")
     print_summary(podcasts, jobs, non_jobs, start_time)
