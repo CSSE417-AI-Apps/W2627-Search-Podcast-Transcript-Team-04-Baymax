@@ -10,26 +10,56 @@ Run from the repo root:
     python phase_0_command_line_search/s3_transcribe.py practical-ai     # one podcast
     python phase_0_command_line_search/s3_transcribe.py --limit 1        # one transcript: test your speed
     python phase_0_command_line_search/s3_transcribe.py --force          # make transcripts again
+    python phase_0_command_line_search/s3_transcribe.py --batch-size 16  # batched Whisper: faster on a GPU
 
 Every transcript has the same shape, whichever way it was made:
     {"guid": ..., "title": ..., "source": "VTT" or "Whisper",
      "segments": [{"start": 5, "end": 7, "text": "..."}, ...]}
 Times are whole seconds. There are no speakers: VTT <v Name> tags are dropped.
+
+A job is one episode to transcribe. A non-job is one we won't, with its reason:
+    job = {
+        "podcast": "rosepod",
+        "episode": {"guid": "1f41...", "filename": "1a47...", "title": "Why STEM?", ...},
+        "transcript_path": Path("data/rosepod/transcripts/1a4768e98f60b41e.json"),
+        "vtt_path": None,
+        "audio_path": Path("data/rosepod/audio/1a4768e98f60b41e.mp3"),
+        "status": "Not started",  # then "Done" or "Failed"
+    }
+    non_job = {"podcast": "rosepod", "episode": {...}, "reason": "No VTT or audio file"}
 """
 
 import argparse
-import functools
 import html
 import json
 import re
 import time
 
-# Reuse stage 1's paths, stage 2's podcast choice and --limit, and the Whisper check's device list.
+# Reuse stage 1's data folder and stage 2's podcast choice, so they live in one place.
 from s1_discover import DATA_DIR
-from s2_download import apply_limit, choose_podcasts
-from check_whisper import AUDIO as TEST_AUDIO, MODEL, whisper_devices
+from s2_download import choose_podcasts
 
-from faster_whisper import WhisperModel
+# Rough Whisper speeds, in seconds of audio per second of work, for print_estimate().
+# These are guesses: run with --limit 1 to measure your own machine's speed.
+GUESSED_SPEED = {"GPU": 20, "CPU": 1}
+
+
+# ---------------------------------------------------------------- command line
+
+
+def parse_args():
+    """Read the command line: an optional podcast folder_name, --limit N and --force."""
+    parser = argparse.ArgumentParser(description="Convert each episode's VTT, or run Whisper on its audio.")
+    parser.add_argument("podcast", nargs="?",
+                        help="folder_name of one podcast from podcasts.json (default: all of them)")
+    parser.add_argument("--limit", type=int,
+                        help="make at most N transcripts, for testing")
+    parser.add_argument("--force", action="store_true",
+                        help="make the transcript again even if it already exists")
+    parser.add_argument("--batch-size", type=int,
+                        help="run Whisper on N pieces of an episode at once (try 8 or 16 on a GPU; "
+                             "uses more GPU memory). Default: off, one piece at a time")
+    return parser.parse_args()
 
 
 # ---------------------------------------------------------------- planning the work
@@ -43,52 +73,179 @@ def find_audio(folder, filename):
     return None
 
 
-def plan_podcast(podcast, force, stats):
-    """The transcripts this podcast still needs, in episodes.json order (newest first).
+def plan_podcast(podcast, force, jobs, non_jobs):
+    """Sort one podcast's episodes into jobs and non-jobs, in episodes.json order.
 
-    Each job is a dict: podcast, kind ("vtt" or "whisper"), source_path, out_path, guid, title.
-    Fills in stats for episodes, skipped, and missing (nothing downloaded for it yet).
+    podcast is the folder_name, like "practical-ai". Appends to jobs and non_jobs; returns nothing.
     """
-    folder = DATA_DIR / podcast["folder_name"]
+    folder = DATA_DIR / podcast
     episodes_file = folder / "episodes.json"
     if not episodes_file.exists():
-        print(f"{podcast['folder_name']}: no episodes.json, run s1_discover.py first")
-        return []
-
+        print(f"{podcast}: no episodes.json, run s1_discover.py first")
+        return
     episodes = json.loads(episodes_file.read_text(encoding="utf-8"))
-    stats["episodes"] = len(episodes)
 
-    jobs = []
     for episode in episodes:
         filename = episode["filename"]
-        out_path = folder / "transcripts" / f"{filename}.json"
-        if not force and out_path.exists():
-            stats["skipped"] += 1
+        transcript_path = folder / "transcripts" / f"{filename}.json"
+        if transcript_path.exists() and not force:
+            non_jobs.append({"podcast": podcast, "episode": episode, "reason": "Already transcribed"})
             continue
 
-        # Prefer the VTT: the podcast's own transcript, and seconds instead of minutes.
         vtt_path = folder / "raw_transcripts" / f"{filename}.vtt"
         audio_path = find_audio(folder, filename)
-        if vtt_path.exists():
-            kind, source_path = "vtt", vtt_path
-        elif audio_path is not None:
-            kind, source_path = "whisper", audio_path
-        else:
-            stats["missing"] += 1  # s2 hasn't downloaded anything for this episode
+        if not vtt_path.exists():
+            vtt_path = None
+        if vtt_path is None and audio_path is None:
+            non_jobs.append({"podcast": podcast, "episode": episode, "reason": "No VTT or audio file"})
             continue
 
-        jobs.append({"podcast": podcast["folder_name"], "kind": kind, "source_path": source_path,
-                     "out_path": out_path, "guid": episode["guid"], "title": episode["title"]})
-    return jobs
+        jobs.append({"podcast": podcast, "episode": episode, "transcript_path": transcript_path,
+                     "vtt_path": vtt_path, "audio_path": audio_path, "status": "Not started"})
 
 
-# ---------------------------------------------------------------- VTT
+def print_plan(podcasts, jobs, non_jobs):
+    """Print a table: per podcast, how many episodes go to VTT, to Whisper, and why the rest won't."""
+    reasons = sorted({non_job["reason"] for non_job in non_jobs})
+    columns = ["VTT", "Whisper"] + reasons
+    names = [podcast["folder_name"] for podcast in podcasts]
+    width = max(len(name) for name in names + ["podcast"])
+
+    print(f"{'podcast':<{width}}  " + "  ".join(f"{c:>20}" for c in columns))
+    for name in names:
+        counts = [sum(j["podcast"] == name and j["vtt_path"] is not None for j in jobs),
+                  sum(j["podcast"] == name and j["vtt_path"] is None for j in jobs)]
+        counts += [sum(n["podcast"] == name and n["reason"] == r for n in non_jobs) for r in reasons]
+        print(f"{name:<{width}}  " + "  ".join(f"{c:>20}" for c in counts))
+    print()
 
 
-# A cue's timing line: "00:01:25.385 --> 00:01:26.825", maybe followed by settings like "align:start".
-# The hours are optional in VTT ("01:25.385"), so they're an optional group.
-TIMING = re.compile(r"((?:\d+:)?\d{2}:\d{2}[.,]\d{3})\s+-->\s+((?:\d+:)?\d{2}:\d{2}[.,]\d{3})")
-TAG = re.compile(r"<[^>]*>")  # <v Dan>, </v>, <i>, <00:01:02.000>, ...
+def format_seconds(seconds):
+    """3725 -> '1 h 2 min 5 s'"""
+    hours, rest = divmod(int(seconds), 3600)
+    minutes, secs = divmod(rest, 60)
+    return f"{hours} h {minutes} min {secs} s"
+
+
+def print_estimate(jobs):
+    """Print how many transcripts this run makes and roughly how long Whisper will take."""
+    vtt_count = sum(job["vtt_path"] is not None for job in jobs)
+    whisper_jobs = [job for job in jobs if job["vtt_path"] is None]
+    print(f"{len(jobs)} transcripts to make: {vtt_count} from VTT (about a second each), "
+          f"{len(whisper_jobs)} with Whisper.")
+    if whisper_jobs:
+        # duration_seconds comes from the feed (stage 1). Some feeds leave it out: count those as 0.
+        audio_seconds = sum(job["episode"].get("duration_seconds") or 0 for job in whisper_jobs)
+        guesses = ", ".join(f"{format_seconds(audio_seconds / speed)} on a {device}"
+                            for device, speed in GUESSED_SPEED.items())
+        print(f"Whisper has {audio_seconds / 3600:.1f} hours of audio: roughly {guesses}.")
+    print()
+
+
+# ---------------------------------------------------------------- Whisper
+
+
+def load_whisper_model(jobs, batch_size=None):
+    """Load Whisper on the best device that works, or return None if no job needs it or none works.
+
+    With a batch_size, wrap the model in a BatchedInferencePipeline: it cuts each episode into
+    pieces at the silences and runs batch_size pieces through the model at once. A GPU has room
+    to do that in parallel, so it's several times faster there; on a CPU it helps much less.
+
+    Uses check_whisper.py's device list. Loading can succeed on a GPU whose libraries are missing
+    and then fail on the first audio, so each device must transcribe hello_world.wav before we trust it.
+    """
+    if all(job["vtt_path"] is not None for job in jobs):
+        return None  # every job has a VTT: skip the slow model load
+
+    # Imported here, not at the top, so VTT-only runs work without faster-whisper installed.
+    try:
+        from check_whisper import AUDIO, MODEL, whisper_devices
+        from faster_whisper import BatchedInferencePipeline, WhisperModel
+    except ImportError as error:
+        print(f"Can't load Whisper ({error}): the Whisper jobs will fail.\n")
+        return None
+
+    for device, compute_type in whisper_devices():
+        try:
+            print(f"Loading Whisper {MODEL} on {device} ({compute_type}) ...")
+            model = WhisperModel(MODEL, device=device, compute_type=compute_type)
+            segments, _ = model.transcribe(AUDIO, language="en")
+            list(segments)  # transcribe() is lazy: this is where it really runs
+            print(f"Whisper works on {device}.")
+            if batch_size:
+                if device == "cpu":
+                    print("Batching on a CPU: expect a small speedup at best.")
+                print(f"Batching {batch_size} pieces of each episode at once.")
+                model = BatchedInferencePipeline(model=model)
+            print()
+            return model
+        except Exception as error:
+            print(f"Whisper didn't work on {device} ({error}).")
+    print("Whisper didn't work on any device: the Whisper jobs will fail.\n")
+    return None
+
+
+# ---------------------------------------------------------------- the main action
+
+
+def transcribe_job(k, jobs, whisper_model, batch_size=None):
+    """Make the transcript for jobs[k]: from its VTT if it has one, else with Whisper.
+
+    Sets the job's status to "Done" or "Failed". A failure is printed and the run goes on.
+    """
+    job = jobs[k]
+    episode = job["episode"]
+    prefix = f"[{k + 1}/{len(jobs)}] {job['podcast']} {episode['title'][:60]!r}"
+    start = time.monotonic()
+    try:
+        if job["vtt_path"] is not None:
+            segments, source = parse_vtt(job["vtt_path"]), "VTT"
+        else:
+            if whisper_model is None:
+                raise RuntimeError("Whisper isn't loaded")
+            print(f"{prefix} Whisper ...", flush=True)  # takes minutes: show what it's working on
+            segments, source = parse_audio(whisper_model, job["audio_path"], batch_size), "Whisper"
+        if not segments:
+            raise ValueError("no speech found")
+        write_transcript(job["transcript_path"], episode, source, segments)
+    except Exception as error:  # one bad episode never stops the run; a rerun tries it again
+        job["status"] = "Failed"
+        job["error"] = str(error)
+        print(f"{prefix} FAILED: {error}")
+        return
+
+    job["status"] = "Done"
+    print(f"{prefix} {source}: {len(segments)} segments in {time.monotonic() - start:.1f} s")
+
+
+def parse_vtt(vtt_path):
+    """Path 1: return the VTT's cues as segments, one {start, end, text} per cue, speaker tags dropped.
+
+    A VTT file is blocks separated by blank lines. A cue block has an optional ID line, a timing
+    line, then text lines. Other blocks (the WEBVTT header, NOTE, STYLE) have no timing line.
+    """
+    # A timing line: "00:01:25.385 --> 00:01:26.825", maybe with settings after. Hours are optional.
+    timing = re.compile(r"((?:\d+:)?\d{2}:\d{2}[.,]\d{3})\s+-->\s+((?:\d+:)?\d{2}:\d{2}[.,]\d{3})")
+    tag = re.compile(r"<[^>]*>")  # <v Dan>, </v>, <i>, <00:01:02.000>, ...
+
+    segments = []
+    text = vtt_path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    for block in re.split(r"\n\s*\n", text):
+        lines = block.strip().split("\n")
+        for i, line in enumerate(lines):
+            match = timing.search(line)
+            if match:
+                break
+        else:
+            continue  # no timing line: not a cue
+        # Drop the tags, turn entities like &amp; back into characters, and tidy the spaces.
+        words = " ".join(html.unescape(tag.sub("", " ".join(lines[i + 1:]))).split())
+        if words:
+            segments.append({"start": round(vtt_seconds(match.group(1))),
+                             "end": round(vtt_seconds(match.group(2))),
+                             "text": words})
+    return segments
 
 
 def vtt_seconds(timestamp):
@@ -99,194 +256,89 @@ def vtt_seconds(timestamp):
     return seconds
 
 
-def parse_vtt(path):
-    """Return the VTT's cues as segments: one {start, end, text} per cue, speaker tags dropped.
+def parse_audio(whisper_model, audio_path, batch_size=None):
+    """Path 2: transcribe the audio file with Whisper and return its segments.
 
-    A VTT file is blocks separated by blank lines. A cue block has an optional ID line, a timing
-    line, then one or more text lines. Other blocks (the WEBVTT header, NOTE, STYLE) have no
-    timing line, so they're skipped.
+    whisper_model is a WhisperModel, or a BatchedInferencePipeline when batch_size is set.
+    The pipeline's transcribe() takes the same arguments plus batch_size.
     """
-    segments = []
-    blocks = re.split(r"\n\s*\n", path.read_text(encoding="utf-8-sig").replace("\r\n", "\n"))
-    for block in blocks:
-        lines = block.strip().split("\n")
-        for i, line in enumerate(lines):
-            match = TIMING.search(line)
-            if match:
-                break
-        else:
-            continue  # no timing line: not a cue
-        # Drop the tags, then turn entities like &amp; back into characters.
-        text = html.unescape(TAG.sub("", " ".join(lines[i + 1:])))
-        text = " ".join(text.split())  # one space between words, none at the ends
-        if text:
-            segments.append({"start": round(vtt_seconds(match.group(1))),
-                             "end": round(vtt_seconds(match.group(2))),
-                             "text": text})
-    return segments
-
-
-# ---------------------------------------------------------------- Whisper
-
-
-@functools.cache  # load the model once per run, not once per episode
-def load_whisper():
-    """Whisper on the best device that works, or None if none does.
-
-    Loading can succeed on a GPU whose libraries are missing, and then fail on the first audio.
-    So each device has to transcribe the little hello_world.wav test file before we trust it.
-    """
-    for device, compute_type in whisper_devices():
-        try:
-            print(f"Loading Whisper {MODEL} on {device} ({compute_type}) ...")
-            model = WhisperModel(MODEL, device=device, compute_type=compute_type)
-            segments, _ = model.transcribe(str(TEST_AUDIO), language="en")
-            list(segments)  # transcribe() is lazy: this is where it really runs
-            print(f"Whisper works on {device}.")
-            return model
-        except Exception as error:
-            print(f"Whisper didn't work on {device} ({error}).")
-    return None
-
-
-def whisper_segments(path):
-    """Transcribe the audio file. Returns (segments, seconds of audio)."""
-    model = load_whisper()
-    if model is None:
-        raise RuntimeError("Whisper didn't work on any device")
-    segments, info = model.transcribe(
-        str(path),
+    batching = {"batch_size": batch_size} if batch_size else {}
+    segments, _ = whisper_model.transcribe(
+        str(audio_path),
         language="en",                     # every show is English; a wrong guess ruins a whole episode
-        beam_size=5,                       # already the default; written so you see it
         vad_filter=True,                   # skip silence and music: faster, fewer invented lines
         condition_on_previous_text=False,  # stops one mistake from repeating for minutes
+        **batching,                        # nothing, or batch_size=N for the batched pipeline
     )
     # segments is a generator: the minutes of work happen inside this loop.
-    result = [{"start": round(s.start), "end": round(s.end), "text": s.text.strip()}
-              for s in segments if s.text.strip()]
-    return result, info.duration
+    return [{"start": round(s.start), "end": round(s.end), "text": s.text.strip()}
+            for s in segments if s.text.strip()]
 
 
-# ---------------------------------------------------------------- writing
+def write_transcript(path, episode, source, segments):
+    """Write the transcript JSON to path.part, then rename it to path.
 
-
-def write_transcript(path, transcript):
-    """Write the transcript to path.part, then rename it to path.
-
-    One segment per line, so the committed files are readable and git diffs stay small.
+    One segment per line, so the files are readable and git diffs stay small.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     part_path = path.with_name(path.name + ".part")
-    header = {key: transcript[key] for key in ("guid", "title", "source")}
-    lines = [f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}," for k, v in header.items()]
-    segments = [f"    {json.dumps(s, ensure_ascii=False)}" for s in transcript["segments"]]
-    text = "{\n" + "\n".join(lines) + '\n  "segments": [\n' + ",\n".join(segments) + "\n  ]\n}\n"
+    header = {"guid": episode["guid"], "title": episode["title"], "source": source}
+    lines = [f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)},"
+             for k, v in header.items()]
+    rows = [f"    {json.dumps(s, ensure_ascii=False)}" for s in segments]
+    text = "{\n" + "\n".join(lines) + '\n  "segments": [\n' + ",\n".join(rows) + "\n  ]\n}\n"
     part_path.write_text(text, encoding="utf-8")
     # Only a complete transcript gets the real name, so a crash never leaves one that looks finished.
     part_path.replace(path)
 
 
-# ---------------------------------------------------------------- running
-
-
-def run_jobs(jobs, stats_by_podcast):
-    """Make every transcript, printing [i/total] progress. Adds to each podcast's stats as it goes,
-    so the counts are right even if Ctrl-C stops the run partway."""
-    for i, job in enumerate(jobs, start=1):
-        stats = stats_by_podcast[job["podcast"]]
-        prefix = f"[{i}/{len(jobs)}] {job['podcast']} {job['kind']:<7} {job['title'][:60]!r}"
-        try:
-            if job["kind"] == "vtt":
-                segments, source = parse_vtt(job["source_path"]), "VTT"
-            else:
-                print(prefix, flush=True)  # Whisper takes minutes: show what it's working on
-                start = time.monotonic()
-                segments, audio_seconds = whisper_segments(job["source_path"])
-                minutes = (time.monotonic() - start) / 60
-                source = "Whisper"
-            if not segments:
-                raise ValueError("no speech found")
-            write_transcript(job["out_path"], {"guid": job["guid"], "title": job["title"],
-                                               "source": source, "segments": segments})
-        except Exception as error:  # one bad episode never stops the run; a rerun tries again
-            print(f"{prefix} FAILED: {error}")
-            stats["failed"] += 1
-            continue
-
-        if job["kind"] == "vtt":
-            stats["vtt"] += 1
-            print(f"{prefix} {len(segments)} segments")
-        else:
-            stats["whisper"] += 1
-            stats["whisper_seconds"] += audio_seconds
-            speed = audio_seconds / 60 / minutes if minutes else 0
-            print(f"    {audio_seconds / 60:.0f} min of audio in {minutes:.1f} min ({speed:.1f}x realtime),"
-                  f" {len(segments)} segments")
-
-
 # ---------------------------------------------------------------- summary
 
 
-def print_summary(stats_by_podcast, seconds):
-    columns = ["episodes", "vtt", "whisper", "skipped", "failed"]
-    width = max([len("podcast")] + [len(name) for name in stats_by_podcast])
+def print_summary(podcasts, jobs, non_jobs, start_time):
+    """Print the ending table: per podcast, Done, Failed, Not started and skipped; then the run time."""
+    columns = ["Done", "Failed", "Not started", "Skipped"]
+    names = [podcast["folder_name"] for podcast in podcasts]
+    width = max(len(name) for name in names + ["podcast"])
+
     print()
-    print(f"{'podcast':<{width}}  " + "  ".join(f"{c:>8}" for c in columns))
-    for name, stats in stats_by_podcast.items():
-        print(f"{name:<{width}}  " + "  ".join(f"{stats[c]:>8}" for c in columns))
+    print(f"{'podcast':<{width}}  " + "  ".join(f"{c:>11}" for c in columns))
+    for name in names:
+        counts = [sum(j["podcast"] == name and j["status"] == status for j in jobs)
+                  for status in columns[:3]]
+        counts.append(sum(n["podcast"] == name for n in non_jobs))
+        print(f"{name:<{width}}  " + "  ".join(f"{c:>11}" for c in counts))
 
-    hours, rest = divmod(int(seconds), 3600)
-    minutes, secs = divmod(rest, 60)
-    whisper_hours = sum(stats["whisper_seconds"] for stats in stats_by_podcast.values()) / 3600
-    print(f"\nRun time: {hours} h {minutes} min {secs} s.  Whisper transcribed {whisper_hours:.1f} hours of audio.")
-
-    # Episodes that are in none of the columns above, so the numbers add up.
-    for name, stats in stats_by_podcast.items():
-        if stats["missing"]:
-            print(f"{name}: {stats['missing']} episodes have no VTT or audio yet (run s2_download.py)")
+    print(f"\nRun time: {format_seconds(time.monotonic() - start_time)}.")
+    failed = [job for job in jobs if job["status"] == "Failed"]
+    if failed:
+        print(f"{len(failed)} failed (rerun to try them again):")
+        for job in failed:
+            print(f"  {job['podcast']} {job['episode']['title'][:60]!r}: {job['error']}")
 
 
 # ---------------------------------------------------------------- main
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Convert each episode's VTT, or run Whisper on its audio.")
-    parser.add_argument("podcast", nargs="?",
-                        help="folder_name of one podcast from podcasts.json (default: all of them)")
-    parser.add_argument("--limit", type=int,
-                        help="make at most N new transcripts in total, spread over the podcasts")
-    parser.add_argument("--force", action="store_true",
-                        help="make the transcript again even if it already exists")
-    args = parser.parse_args()
-
-    started = time.monotonic()
+    args = parse_args()
+    start_time = time.monotonic()  # monotonic: a clock change mid-run can't break the run time
     podcasts = choose_podcasts(args.podcast)
-
-    stats_by_podcast = {}
-    jobs_per_podcast = []
+    jobs = []      # episodes to transcribe this run
+    non_jobs = []  # episodes we won't, each with its reason
     for podcast in podcasts:
-        stats = {"episodes": 0, "vtt": 0, "whisper": 0, "skipped": 0, "failed": 0,
-                 "missing": 0, "whisper_seconds": 0.0}
-        stats_by_podcast[podcast["folder_name"]] = stats
-        jobs = plan_podcast(podcast, args.force, stats)
-        # Whisper jobs first when --limit chooses, so --limit 1 really tests your Whisper speed ...
-        jobs.sort(key=lambda job: job["kind"] != "whisper")
-        jobs_per_podcast.append(jobs)
-
-    jobs = [job for podcast_jobs in apply_limit(jobs_per_podcast, args.limit) for job in podcast_jobs]
-    # ... but VTTs first when running: they're done in seconds, so teammates get those transcripts
-    # right away instead of after hours of Whisper. sort() is stable: podcast order is kept.
-    jobs.sort(key=lambda job: job["kind"] != "vtt")
-    print(f"{len(jobs)} transcripts to make "
-          f"({sum(j['kind'] == 'vtt' for j in jobs)} from VTT, {sum(j['kind'] == 'whisper' for j in jobs)} with Whisper).\n")
-
+        plan_podcast(podcast["folder_name"], args.force, jobs, non_jobs)
+    print_plan(podcasts, jobs, non_jobs)
+    if args.limit is not None:
+        jobs = jobs[:args.limit]  # for testing run only the first N jobs
+    print_estimate(jobs)
+    whisper_model = load_whisper_model(jobs, args.batch_size)  # load the Whisper model only if needed
     try:
-        run_jobs(jobs, stats_by_podcast)
+        for k in range(len(jobs)):
+            transcribe_job(k, jobs, whisper_model, args.batch_size)
     except KeyboardInterrupt:
-        # Transcripts are written only when complete, so the one in progress is simply redone.
-        print("\nInterrupted. Rerun to continue where this stopped.")
-    finally:
-        print_summary(stats_by_podcast, time.monotonic() - started)
+        print("\nStopped with Ctrl+C")
+    print_summary(podcasts, jobs, non_jobs, start_time)
 
 
 if __name__ == "__main__":
